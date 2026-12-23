@@ -1,24 +1,31 @@
-#include <cstdio>
+#include <cstdlib>
+#include <iostream>
 #include <opencv2/opencv.hpp>
+#include <opencv2/highgui.hpp>
+#include <opencv2/imgcodecs.hpp>
 
 int main(int argc, char **argv)
 {
     if (argc != 2) {
-        printf("usage: test IMAGE_FILE.\n");
+        std::cout << "usage: test IMAGE.\n";
         return -1;
     }
 
-    cv::Mat image {cv::imread(argv[1], 1)};
-
-    if (!image.data) {
-        printf("No image data.\n");
-        return -1;
+    cv::Mat image {cv::imread(argv[1], cv::IMREAD_GRAYSCALE)};
+    if (image.empty()) {
+        std::cout << "Could not read the image: " << argv[1] << "\n";
+        return 1;
     }
 
-    cv::namedWindow("Display Image", cv::WINDOW_AUTOSIZE);
-    cv::imshow("Display Image", image);
+    cv::imshow("Display Window", image); 
 
-    cv::waitKey(0);
+    for (;;) {
+        int k {cv::waitKey(0)};
+        if (k == 'q') {
+            return EXIT_SUCCESS;
+        }
+    }
 
+    cv::destroyAllWindows();
     return 0;
 }
